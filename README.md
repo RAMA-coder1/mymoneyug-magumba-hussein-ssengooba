@@ -98,7 +98,7 @@ The API is available at `http://127.0.0.1:8000`, with docs at `http://127.0.0.1:
 
 ## Frontend Setup
 
-```bash
+``bash
 cd frontend
 flutter pub get
 flutter run -d chrome --web-port=8080
