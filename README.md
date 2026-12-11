@@ -102,7 +102,7 @@ The API is available at `http://127.0.0.1:8000`, with docs at `http://127.0.0.1:
 cd frontend
 flutter pub get
 flutter run -d chrome --web-port=8080
-```
+``
 
 The API base URL defaults to `http://localhost:8000/api/v1` on web/desktop. Override it with:
 
