@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../lucide_icons.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/models.dart';
@@ -34,7 +36,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   int _tick = 0;
 
   bool get _hasFilter =>
-      _type != null || _accountId != null || _categoryId != null || _range != null;
+      _type != null ||
+      _accountId != null ||
+      _categoryId != null ||
+      _range != null;
 
   Future<_TxData> _load(Services s) async {
     final r = await Future.wait([
@@ -66,24 +71,55 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-          builder: (_) => TransactionFormScreen(transactionId: id)),
+        builder: (_) => TransactionFormScreen(transactionId: id),
+      ),
     );
     if (saved == true) {
+      if (mounted) {
+        showMessage(
+          context,
+          id == null
+              ? 'Your transaction was saved and your totals were updated.'
+              : 'Your changes were saved and your totals were updated.',
+          title: id == null ? 'Transaction added' : 'Transaction updated',
+          icon: LucideIcons.inbox,
+        );
+      }
       setState(() => _tick++);
     }
   }
 
-  Future<void> _delete(MoneyTransaction t, Future<void> Function() reload) async {
-    final ok = await confirm(context, 'Delete transaction?',
-        'This will remove ${ugx(t.amount)} and update your totals.');
+  Future<void> _delete(
+    MoneyTransaction t,
+    Future<void> Function() reload,
+  ) async {
+    final ok = await confirm(
+      context,
+      'Delete transaction?',
+      'This will permanently remove ${ugx(t.amount)} (${t.type}) and update your balances and totals. This action cannot be undone.',
+      action: 'Delete transaction',
+      icon: LucideIcons.trash2,
+    );
     if (!ok || !mounted) return;
     try {
       await context.read<Services>().transactions.delete(t.id);
       if (!mounted) return;
-      showMessage(context, 'Transaction deleted.');
+      showMessage(
+        context,
+        '${ugx(t.amount)} transaction was removed and your totals were updated.',
+        title: 'Transaction deleted',
+        icon: LucideIcons.trash2,
+      );
       setState(() => _tick++);
     } on ApiException catch (e) {
-      if (mounted) showMessage(context, e.message, error: true);
+      if (mounted) {
+        showMessage(
+          context,
+          e.message,
+          error: true,
+          title: 'Could not delete transaction',
+        );
+      }
     }
   }
 
@@ -150,17 +186,19 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 child: RefreshIndicator(
                   onRefresh: reload,
                   child: shown.isEmpty
-                      ? ListView(children: [
-                          SizedBox(
-                            height: 320,
-                            child: EmptyState(
-                              icon: LucideIcons.receipt,
-                              message: d.transactions.isEmpty
-                                  ? 'No transactions yet.\nTap “Add transaction” to record one.'
-                                  : 'No transactions match these filters.',
+                      ? ListView(
+                          children: [
+                            SizedBox(
+                              height: 320,
+                              child: EmptyState(
+                                icon: LucideIcons.receipt,
+                                message: d.transactions.isEmpty
+                                    ? 'No transactions yet.\nTap “Add transaction” to record one.'
+                                    : 'No transactions match these filters.',
+                              ),
                             ),
-                          ),
-                        ])
+                          ],
+                        )
                       : ListView.separated(
                           padding: const EdgeInsets.only(bottom: 96),
                           itemCount: shown.length,
@@ -169,7 +207,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             final t = shown[i];
                             return TransactionTile(
                               txn: t,
-                              categoryName: d.categories[t.categoryId]?.name ?? '—',
+                              categoryName:
+                                  d.categories[t.categoryId]?.name ?? '—',
                               accountName: d.accounts[t.accountId]?.name ?? '—',
                               onTap: () => _actions(t, reload),
                             );
@@ -195,7 +234,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(t == null ? 'All' : (t == 'income' ? 'Income' : 'Expense')),
+                  label: Text(
+                    t == null ? 'All' : (t == 'income' ? 'Income' : 'Expense'),
+                  ),
                   selected: _type == t,
                   onSelected: (_) => setState(() => _type = t),
                 ),
@@ -220,9 +261,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: ActionChip(
                 avatar: const Icon(LucideIcons.calendarDays, size: 18),
-                label: Text(_range == null
-                    ? 'Date'
-                    : '${shortDate(_range!.start)} – ${shortDate(_range!.end)}'),
+                label: Text(
+                  _range == null
+                      ? 'Date'
+                      : '${shortDate(_range!.start)} – ${shortDate(_range!.end)}',
+                ),
                 onPressed: _pickRange,
               ),
             ),

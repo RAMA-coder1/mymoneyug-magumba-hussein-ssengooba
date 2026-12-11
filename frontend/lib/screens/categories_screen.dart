@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../lucide_icons.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/models.dart';
@@ -27,7 +29,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       builder: (_) => const _AddCategorySheet(),
     );
     if (created == true) {
-      if (context.mounted) showMessage(context, 'Category added.');
+      if (context.mounted) {
+        showMessage(
+          context,
+          'You can now use this category when recording transactions.',
+          title: 'Category added',
+          icon: LucideIcons.tag,
+        );
+      }
       setState(() => _tick++);
     }
   }
@@ -57,11 +66,21 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
-                _section(context, 'Expense categories', expense,
-                    AppColors.expense, LucideIcons.arrowUp),
+                _section(
+                  context,
+                  'Expense categories',
+                  expense,
+                  AppColors.expense,
+                  LucideIcons.arrowUp,
+                ),
                 const SizedBox(height: 16),
-                _section(context, 'Income categories', income,
-                    AppColors.income, LucideIcons.arrowDown),
+                _section(
+                  context,
+                  'Income categories',
+                  income,
+                  AppColors.income,
+                  LucideIcons.arrowDown,
+                ),
               ],
             ),
           ),
@@ -70,8 +89,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
   }
 
-  Widget _section(BuildContext context, String title, List<Category> items,
-      Color color, IconData icon) {
+  Widget _section(
+    BuildContext context,
+    String title,
+    List<Category> items,
+    Color color,
+    IconData icon,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,7 +154,10 @@ class _AddCategorySheetState extends State<_AddCategorySheet> {
     });
     final nav = Navigator.of(context);
     try {
-      await context.read<Services>().categories.create(_name.text.trim(), _type);
+      await context.read<Services>().categories.create(
+        _name.text.trim(),
+        _type,
+      );
       nav.pop(true);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -143,7 +170,11 @@ class _AddCategorySheetState extends State<_AddCategorySheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        20,
+        20,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Form(
         key: _form,
         child: SingleChildScrollView(
@@ -151,8 +182,10 @@ class _AddCategorySheetState extends State<_AddCategorySheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Add category',
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Add category',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 16),
               SegmentedButton<String>(
                 segments: const [
@@ -174,8 +207,10 @@ class _AddCategorySheetState extends State<_AddCategorySheet> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(_error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ],
               const SizedBox(height: 16),
               FilledButton(
@@ -184,7 +219,8 @@ class _AddCategorySheetState extends State<_AddCategorySheet> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text('Save category'),
               ),
             ],

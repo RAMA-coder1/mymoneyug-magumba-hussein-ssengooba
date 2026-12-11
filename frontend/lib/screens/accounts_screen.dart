@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../lucide_icons.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -25,14 +27,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
   /// Accounts plus each account's current balance (GET /accounts/{id}/balance).
   Future<List<(Account, AccountBalance?)>> _load(Services s) async {
     final accounts = await s.accounts.list();
-    return Future.wait(accounts.map((a) async {
-      try {
-        return (a, await s.accounts.balance(a.id));
-      } on ApiException catch (e) {
-        if (e.isNetwork) rethrow;
-        return (a, null);
-      }
-    }));
+    return Future.wait(
+      accounts.map((a) async {
+        try {
+          return (a, await s.accounts.balance(a.id));
+        } on ApiException catch (e) {
+          if (e.isNetwork) rethrow;
+          return (a, null);
+        }
+      }),
+    );
   }
 
   Future<void> _add(BuildContext context) async {
@@ -42,7 +46,14 @@ class _AccountsScreenState extends State<AccountsScreen> {
       builder: (_) => const _AddAccountSheet(),
     );
     if (created == true) {
-      if (context.mounted) showMessage(context, 'Account added.');
+      if (context.mounted) {
+        showMessage(
+          context,
+          'Your new account is ready to use.',
+          title: 'Account added',
+          icon: LucideIcons.wallet,
+        );
+      }
       setState(() => _tick++);
     }
   }
@@ -69,47 +80,52 @@ class _AccountsScreenState extends State<AccountsScreen> {
             setState(() => _tick++);
           },
           child: items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(
-                    height: 320,
-                    child: EmptyState(
-                      icon: LucideIcons.wallet,
-                      message:
-                          'No accounts yet.\nAdd Cash, Mobile Money or Bank to start tracking.',
+              ? ListView(
+                  children: const [
+                    SizedBox(
+                      height: 320,
+                      child: EmptyState(
+                        icon: LucideIcons.wallet,
+                        message: 'No accounts yet.\nAdd Cash, Mobile Money or Bank to start tracking.',
+                      ),
                     ),
-                  ),
-                ])
+                  ],
+                )
               : ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            itemCount: items.length,
-            itemBuilder: (context, i) {
-              final (a, b) = items[i];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.paleBlue,
-                    child: Icon(Account.iconFor(a.accountType),
-                        color: AppColors.text),
-                  ),
-                  title: Text(a.name),
-                  subtitle: Text(Account.typeLabel(a.accountType)),
-                  trailing: Text(
-                    b == null ? 'UGX —' : ugx(b.currentBalance),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  onTap: () async {
-                    final deleted = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => AccountDetailScreen(account: a)),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) {
+                    final (a, b) = items[i];
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.paleBlue,
+                          child: Icon(
+                            Account.iconFor(a.accountType),
+                            color: AppColors.text,
+                          ),
+                        ),
+                        title: Text(a.name),
+                        subtitle: Text(Account.typeLabel(a.accountType)),
+                        trailing: Text(
+                          b == null ? 'UGX —' : ugx(b.currentBalance),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        onTap: () async {
+                          final deleted = await Navigator.push<bool>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => AccountDetailScreen(account: a),
+                            ),
+                          );
+                          if (deleted == true && mounted)
+                            setState(() => _tick++);
+                        },
+                      ),
                     );
-                    if (deleted == true && mounted) setState(() => _tick++);
                   },
                 ),
-              );
-            },
-          ),
         ),
       ),
     );
@@ -135,18 +151,31 @@ class AccountDetailScreen extends StatelessWidget {
               final ok = await confirm(
                 context,
                 'Delete account?',
-                'This will remove ${account.name} and its transactions.',
-                action: 'Delete',
+                'This will permanently remove "${account.name}" and all of its transactions. This action cannot be undone.',
+                action: 'Delete account',
+                icon: LucideIcons.trash2,
               );
               if (!ok || !context.mounted) return;
               try {
                 await context.read<Services>().accounts.delete(account.id);
                 if (context.mounted) {
-                  showMessage(context, 'Account deleted.');
+                  showMessage(
+                    context,
+                    '"${account.name}" and its transactions were deleted.',
+                    title: 'Account deleted',
+                    icon: LucideIcons.trash2,
+                  );
                   Navigator.of(context).pop(true);
                 }
               } on ApiException catch (e) {
-                if (context.mounted) showMessage(context, e.message, error: true);
+                if (context.mounted) {
+                  showMessage(
+                    context,
+                    e.message,
+                    error: true,
+                    title: 'Could not delete account',
+                  );
+                }
               }
             },
           ),
@@ -172,28 +201,41 @@ class AccountDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(Account.typeLabel(account.accountType),
-                        style: const TextStyle(color: Colors.white70)),
+                    Text(
+                      Account.typeLabel(account.accountType),
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                     const SizedBox(height: 6),
-                    const Text('Current balance',
-                        style: TextStyle(color: Colors.white70)),
-                    Text(ugx(b.currentBalance),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Current balance',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    Text(
+                      ugx(b.currentBalance),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
               Card(
-                child: Column(children: [
-                  _row('Opening balance', ugx(b.openingBalance), null),
-                  const Divider(height: 1),
-                  _row('Total income', ugx(b.totalIncome), AppColors.income),
-                  const Divider(height: 1),
-                  _row('Total expenses', ugx(b.totalExpenses), AppColors.expense),
-                ]),
+                child: Column(
+                  children: [
+                    _row('Opening balance', ugx(b.openingBalance), null),
+                    const Divider(height: 1),
+                    _row('Total income', ugx(b.totalIncome), AppColors.income),
+                    const Divider(height: 1),
+                    _row(
+                      'Total expenses',
+                      ugx(b.totalExpenses),
+                      AppColors.expense,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -208,10 +250,12 @@ class AccountDetailScreen extends StatelessWidget {
   }
 
   Widget _row(String label, String value, Color? color) => ListTile(
-        title: Text(label),
-        trailing: Text(value,
-            style: TextStyle(fontWeight: FontWeight.w600, color: color)),
-      );
+    title: Text(label),
+    trailing: Text(
+      value,
+      style: TextStyle(fontWeight: FontWeight.w600, color: color),
+    ),
+  );
 }
 
 /// Add account: name, type (cash / mobile money / bank), opening balance (>= 0).
@@ -246,10 +290,10 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
     final nav = Navigator.of(context);
     try {
       await context.read<Services>().accounts.create(
-            _name.text.trim(),
-            _type,
-            double.parse(_opening.text.trim()),
-          );
+        _name.text.trim(),
+        _type,
+        double.parse(_opening.text.trim()),
+      );
       nav.pop(true);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -263,7 +307,11 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
     return Padding(
       // Lift the sheet above the keyboard.
       padding: EdgeInsets.fromLTRB(
-          20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        20,
+        20,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Form(
         key: _form,
         child: SingleChildScrollView(
@@ -271,15 +319,18 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Add account',
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Add account',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _name,
                 maxLength: 80,
                 decoration: const InputDecoration(labelText: 'Account name'),
-                validator: (v) =>
-                    (v ?? '').trim().isEmpty ? 'Enter a name, e.g. MTN MoMo.' : null,
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? 'Enter a name, e.g. MTN MoMo.'
+                    : null,
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
@@ -287,20 +338,26 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
                 decoration: const InputDecoration(labelText: 'Type'),
                 items: [
                   for (final t in Account.types)
-                    DropdownMenuItem(value: t, child: Text(Account.typeLabel(t))),
+                    DropdownMenuItem(
+                      value: t,
+                      child: Text(Account.typeLabel(t)),
+                    ),
                 ],
                 onChanged: (v) => setState(() => _type = v ?? _type),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _opening,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
                 decoration: const InputDecoration(
-                    labelText: 'Opening balance (UGX)', prefixText: 'UGX '),
+                  labelText: 'Opening balance (UGX)',
+                  prefixText: 'UGX ',
+                ),
                 validator: (v) {
                   final n = double.tryParse((v ?? '').trim());
                   if (n == null) return 'Enter an amount (0 if none).';
@@ -310,8 +367,10 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(_error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ],
               const SizedBox(height: 16),
               FilledButton(
@@ -320,7 +379,8 @@ class _AddAccountSheetState extends State<_AddAccountSheet> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text('Save account'),
               ),
             ],
