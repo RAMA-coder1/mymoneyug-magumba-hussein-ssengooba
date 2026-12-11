@@ -114,11 +114,12 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://192.168.1.50:8000/api/v1
 
 From the project root:
 
-```bat
+```
+bat
 scripts\run-backend.bat
 scripts\run-frontend.bat
 scripts\run-all.bat
-```
+``
 
 - `run-backend.bat` starts FastAPI on port 8000.
 - `run-frontend.bat` runs the Flutter web app on port 8080.
@@ -133,7 +134,7 @@ After running `python seed.py`:
 
 ## API Overview
 
-Base path: `/api/v1`
+Base path:`/api/v1`
 
 - `POST /auth/register`
 - `POST /auth/login`
