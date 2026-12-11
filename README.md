@@ -86,7 +86,7 @@ Create or update `backend/fastapi-project/.env`:
 ``env
 DATABASE_URL=sqlite:///./sql_app.db
 SECRET_KEY=dev-secret-key-change-in-production-please
-```
+``
 
 Run the backend:
 
