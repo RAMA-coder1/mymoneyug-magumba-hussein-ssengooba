@@ -154,4 +154,4 @@ Base path:`/api/v1`
 
 ## License
 
-The mymoneyug is a project provided for educational and personal use.
+The mymoneyug is a project provided for educational and personal use it is mainlry a transaction based application.
