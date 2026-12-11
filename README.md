@@ -9,7 +9,7 @@ MyMoneyUG is a personal finance tracking app for students and everyday users. It
 - Income and expense categories
 - Transaction tracking with descriptions and dates
 - Dashboard summaries and monthly reports
-- Responsive Flutter UI for web, desktop, and mobile
+- Responsive Flutter UI for web, desktop,and mobile
 
 ## UI/UX
 
