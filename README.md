@@ -1,6 +1,6 @@
 # MyMoneyUG
 
-MyMoneyUG is a personal finance tracking app for students and everyday users. It combines a **FastAPI backend** with a **Flutter frontend** to manage accounts, categories, transactions, and spending summaries.
+MyMoneyUG is a personal finance tracking app for students and everyday users. It combines a **FastAPI backend** with a **Flutter frontend**to manage accounts, categories, transactions, and spending summaries.
 
 ## Features
 
