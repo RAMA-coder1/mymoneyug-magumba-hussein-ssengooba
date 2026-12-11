@@ -63,7 +63,7 @@ expenses-app/
 │   ├── run-frontend.bat
 │   └── run-all.bat
 └── README.md
-```
+``
 
 ## Prerequisites
 
