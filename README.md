@@ -43,7 +43,7 @@ MyMoneyUG is a personal finance tracking app for students and everyday users. It
 
 ## Project Structure
 
-```text
+``text
 expenses-app/
 ├── backend/
 │   └── fastapi-project/
